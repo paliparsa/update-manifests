@@ -7,6 +7,32 @@ product; the client fetches
 
 ## BlueGate-vpn-client/updates.json
 
+The app reads the `latest` and `announcements` sections at most once a
+day (GitHub raw first, jsDelivr mirror as fallback) and only notifies:
+it never downloads or installs a new version itself. Schema (from
+`app/lib/update_manifest.dart` and `app/lib/core/announcements.dart` in
+BlueGate-vpn-client):
+
+```json
+{
+  "latest": {
+    "version": "1.90.0",
+    "url": "https://t.me/BgVPNUp"
+  },
+  "announcements": []
+}
+```
+
+- `latest.version` is `x.y.z`; when it is newer than the running app, a
+  one-time notice shows with a button opening `latest.url` (HTTPS only)
+  in the browser. Each version notifies once.
+- `announcements` entries carry `id`, `revision`, `enabled`, translated
+  `title`/`message` maps, optional `display.mode`
+  (`once`/`per_launch`/`until_acknowledged`), `priority`, `dismissible`,
+  `platforms`, `min_app_version`/`max_app_version`, `starts_at`/
+  `expires_at`, and an optional `action` (`open_url` with an HTTPS `url`
+  and translated `label`). Bad entries are ignored.
+
 The core reads the `relays` section only after a production Guardian
 request returns HTTP 451 and the direct retry did not recover it. Schema
 (from `core/internal/service/relay_pool.go` in BlueGate-vpn-client):
